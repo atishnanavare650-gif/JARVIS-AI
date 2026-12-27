@@ -16,18 +16,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-37" "platform-tools" "build-tools;37.0.0"
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | head -n 1)
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-37" "platform-tools" "build-tools;37.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -36,9 +36,8 @@ jobs:
 
       - name: Extract JARVIS
         run: |
-          mkdir -p project
+          mkdir project
           unzip -q jarvis.zip -d project
-          mkdir -p project/debug
           keytool -genkeypair -v \
             -keystore project/debug.keystore \
             -storepass android \
@@ -56,4 +55,3 @@ jobs:
         with:
           name: JARVIS-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
-          
