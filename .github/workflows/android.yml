@@ -37,7 +37,7 @@ jobs:
       - name: Extract JARVIS
         run: |
           mkdir project
-          unzip -q "Jarvis-(1).zip" -d project
+          unzip -q "jarvis-(1).zip" -d project
           keytool -genkeypair -v \
             -keystore project/debug.keystore \
             -storepass android \
